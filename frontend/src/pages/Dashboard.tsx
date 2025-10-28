@@ -1,9 +1,12 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { toast } from "sonner";
 import { subscriptionAPI } from "../api/api";
 import withAuth from "../components/withAuth";
 import { useNavigate } from "react-router-dom";
 import { Navbar } from "../components/navbar";
 import { Button } from "../components/ui/button";
+import CheckoutDialog from "../components/checkout/CheckoutDialog";
 
 const Dashboard = () => {
   const queryClient = useQueryClient();
@@ -29,8 +32,27 @@ const Dashboard = () => {
     },
   });
 
-  const handleSubscribe = (planId: string) => {
-    subscribeMutation.mutate(planId);
+  const [selectedPlan, setSelectedPlan] = useState<any | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [processingPlanId, setProcessingPlanId] = useState<string | null>(null);
+
+  const openCheckout = (plan: any) => {
+    setSelectedPlan(plan);
+    setDialogOpen(true);
+  };
+
+  const handleCheckoutConfirm = async (_paymentData: any) => {
+    if (!selectedPlan) return;
+    setProcessingPlanId(selectedPlan._id);
+    try {
+      await subscribeMutation.mutateAsync(selectedPlan._id);
+      toast.success("Subscription successful");
+      queryClient.invalidateQueries({ queryKey: ["userSubscription", userId] });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Subscription failed");
+    } finally {
+      setProcessingPlanId(null);
+    }
   };
 
   return (
@@ -106,13 +128,17 @@ const Dashboard = () => {
                     </span>
                   </div>
                   <Button
-                    onClick={() => handleSubscribe(plan._id)}
-                    disabled={subscribeMutation.isPending}
-                    className="mt-8 block w-full "
+                    onClick={() => openCheckout(plan)}
+                    disabled={
+                      subscription?.planId.name === plan.name ||
+                      (processingPlanId !== null &&
+                        processingPlanId !== plan._id)
+                    }
+                    className="mt-8 block w-full"
                   >
                     {subscription?.planId.name === plan.name
                       ? "Subscribed"
-                      : subscribeMutation.isPending
+                      : processingPlanId === plan._id
                       ? "Processing..."
                       : "Subscribe"}
                   </Button>
@@ -120,6 +146,12 @@ const Dashboard = () => {
               </div>
             ))}
           </div>
+          <CheckoutDialog
+            open={dialogOpen}
+            plan={selectedPlan}
+            onClose={() => setDialogOpen(false)}
+            onConfirm={handleCheckoutConfirm}
+          />
         </div>
       </div>
     </>
