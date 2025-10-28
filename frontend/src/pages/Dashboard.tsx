@@ -2,6 +2,8 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { subscriptionAPI } from "../api/api";
 import withAuth from "../components/withAuth";
 import { useNavigate } from "react-router-dom";
+import { Navbar } from "../components/navbar";
+import { Button } from "../components/ui/button";
 
 const Dashboard = () => {
   const queryClient = useQueryClient();
@@ -32,74 +34,95 @@ const Dashboard = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-100 py-6">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between">
-          <div className="text-center flex-1">
-            <h2 className="text-3xl font-extrabold text-gray-900 sm:text-4xl">
-              Subscription Dashboard
-            </h2>
-            <p className="mt-4 text-lg text-gray-600">
-              Choose a subscription plan that works for you
-            </p>
-          </div>
-          <div className="ml-4">
-            <button
-              onClick={() => navigate("/create-plan")}
-              className="inline-flex items-center px-3 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700"
-            >
-              Create Plan
-            </button>
-          </div>
-        </div>
-
-        {subscription && (
-          <div className="mt-8 p-4 bg-white rounded-lg shadow">
-            <h3 className="text-lg font-medium text-gray-900">
-              Current Subscription
-            </h3>
-            <div className="mt-2">
-              <p>Plan: {subscription.planId.name}</p>
-              <p>Status: {subscription.isActive ? "Active" : "Expired"}</p>
-              <p>
-                Expires:{" "}
-                {new Date(subscription.expiryDate).toLocaleDateString()}
+    <>
+      <Navbar />
+      <div className="min-h-screen bg-zinc-50/30 py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between">
+            <div className="flex-1">
+              <h2 className="text-2xl font-semibold text-zinc-800 sm:text-3xl">
+                Subscription Dashboard
+              </h2>
+              <p className="mt-2 text-base text-zinc-500">
+                Choose a subscription plan that works for you
               </p>
             </div>
+            <div className="ml-4">
+              <button
+                onClick={() => navigate("/create-plan")}
+                className="inline-flex items-center px-4 py-2 border border-zinc-200 text-sm font-medium rounded-lg shadow-sm text-zinc-700 bg-white hover:bg-zinc-50 hover:border-zinc-300 transition-colors duration-200"
+              >
+                Create Plan
+              </button>
+            </div>
           </div>
-        )}
 
-        <div className="mt-8 grid gap-6 lg:grid-cols-3">
-          {plans?.map((plan) => (
-            <div
-              key={plan._id}
-              className="bg-white overflow-hidden shadow rounded-lg divide-y divide-gray-200"
-            >
-              <div className="px-4 py-5 sm:p-6">
-                <h3 className="text-lg font-medium text-gray-900">
-                  {plan.name}
-                </h3>
-                <div className="mt-4">
-                  <span className="text-4xl font-extrabold text-gray-900">
-                    ${plan.price}
+          {subscription && (
+            <div className="mt-10 p-6 bg-white rounded-xl shadow-sm ring-1 ring-black/5">
+              <h3 className="text-lg font-medium text-zinc-800">
+                Current Subscription
+              </h3>
+              <div className="mt-4 space-y-2">
+                <p className="text-zinc-600">
+                  <span className="text-zinc-500">Plan:</span>{" "}
+                  {subscription.planId.name}
+                </p>
+                <p className="text-zinc-600">
+                  <span className="text-zinc-500">Status:</span>{" "}
+                  <span
+                    className={
+                      subscription.isActive
+                        ? "text-emerald-600"
+                        : "text-red-600"
+                    }
+                  >
+                    {subscription.isActive ? "Active" : "Expired"}
                   </span>
-                  <span className="text-base font-medium text-gray-500">
-                    /{plan.durationDays} days
-                  </span>
-                </div>
-                <button
-                  onClick={() => handleSubscribe(plan._id)}
-                  disabled={subscribeMutation.isPending}
-                  className="mt-8 block w-full bg-indigo-600 py-2 px-4 border border-transparent rounded-md text-center font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
-                >
-                  {subscribeMutation.isPending ? "Processing..." : "Subscribe"}
-                </button>
+                </p>
+                <p className="text-zinc-600">
+                  <span className="text-zinc-500">Expires:</span>{" "}
+                  {new Date(subscription.expiryDate).toLocaleDateString()}
+                </p>
               </div>
             </div>
-          ))}
+          )}
+
+          <div className="mt-10 grid gap-8 lg:grid-cols-3">
+            {plans?.map((plan) => (
+              <div
+                key={plan._id}
+                className="bg-white overflow-hidden rounded-xl shadow-sm ring-1 ring-black/5 hover:shadow-md transition-shadow duration-200"
+              >
+                <div className="px-6 py-8">
+                  <h3 className="text-lg font-semibold text-zinc-800">
+                    {plan.name}
+                  </h3>
+                  <div className="mt-4 flex items-baseline">
+                    <span className="text-4xl font-semibold text-zinc-900">
+                      ${plan.price}
+                    </span>
+                    <span className="ml-2 text-sm text-zinc-500">
+                      per {plan.durationDays} days
+                    </span>
+                  </div>
+                  <Button
+                    onClick={() => handleSubscribe(plan._id)}
+                    disabled={subscribeMutation.isPending}
+                    className="mt-8 block w-full "
+                  >
+                    {subscription?.planId.name === plan.name
+                      ? "Subscribed"
+                      : subscribeMutation.isPending
+                      ? "Processing..."
+                      : "Subscribe"}
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 

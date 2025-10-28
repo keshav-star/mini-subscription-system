@@ -1,19 +1,32 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { authAPI } from "../api/api";
+import { Button } from "../components/ui/button";
+import { setToken, setUserId, isAuthenticated } from "../lib/auth";
 
-const Login = () => {
+export function Login() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("demo@example.com");
   const [password, setPassword] = useState("demo123");
 
+  useEffect(() => {
+    if (isAuthenticated()) {
+      navigate("/dashboard");
+    }
+  }, [navigate]);
+
   const loginMutation = useMutation({
     mutationFn: () => authAPI.login(email, password),
     onSuccess: (data) => {
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("userId", data.userId);
+      setToken(data.token);
+      setUserId(data.userId);
+      toast.success("Successfully logged in");
       navigate("/dashboard");
+    },
+    onError: (error) => {
+      toast.error(error instanceof Error ? error.message : "Failed to login");
     },
   });
 
@@ -23,20 +36,26 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="max-w-md w-full space-y-8 p-8 bg-white rounded-lg shadow-lg">
+    <div className="min-h-screen flex items-center justify-center bg-zinc-200">
+      <div className="max-w-md w-full space-y-8 p-8 bg-white rounded-xl shadow-lg ring-1 ring-black/5">
         <div>
-          <h2 className="text-center text-3xl font-extrabold text-gray-900">
+          <h1 className="text-center text-2xl font-semibold text-zinc-900">
+            Mini Subscription System
+          </h1>
+          <h2 className="mt-6 text-center text-xl font-semibold text-zinc-800">
             Sign in to your account
           </h2>
-          <p className="mt-2 text-center text-sm text-gray-600">
+          {/* <p className="mt-2 text-center text-sm text-zinc-500">
             Use demo credentials to sign in
-          </p>
+          </p> */}
         </div>
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-          <div className="rounded-md shadow-sm space-y-4">
+          <div className="space-y-4">
             <div>
-              <label htmlFor="email" className="sr-only">
+              <label
+                htmlFor="email"
+                className="block text-sm font-medium text-zinc-700 mb-1"
+              >
                 Email address
               </label>
               <input
@@ -46,12 +65,15 @@ const Login = () => {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="appearance-none rounded-md relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
-                placeholder="Email address"
+                className="appearance-none block w-full px-3 py-2 border border-zinc-200 rounded-lg text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-600/20 focus:border-zinc-400 transition-colors sm:text-sm"
+                placeholder="demo@example.com"
               />
             </div>
             <div>
-              <label htmlFor="password" className="sr-only">
+              <label
+                htmlFor="password"
+                className="block text-sm font-medium text-zinc-700 mb-1"
+              >
                 Password
               </label>
               <input
@@ -61,25 +83,25 @@ const Login = () => {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="appearance-none rounded-md relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
-                placeholder="Password"
+                className="appearance-none block w-full px-3 py-2 border border-zinc-200 rounded-lg text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-600/20 focus:border-zinc-400 transition-colors sm:text-sm"
+                placeholder="demo123"
               />
             </div>
           </div>
 
           <div>
-            <button
+            <Button
               type="submit"
               disabled={loginMutation.isPending}
-              className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50"
+              className="w-full cursor-pointer"
             >
               {loginMutation.isPending ? "Signing in..." : "Sign in"}
-            </button>
+            </Button>
           </div>
         </form>
       </div>
     </div>
   );
-};
+}
 
 export default Login;
